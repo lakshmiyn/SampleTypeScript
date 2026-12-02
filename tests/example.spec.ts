@@ -27,6 +27,7 @@ test('Handle New Tab', async ({ page }) => {
 //   popupPage.close()
 
   await page.bringToFront();
+  console.log(page.context().pages().length);
   await page.reload();
   await page.getByPlaceholder('Enter Name').fill('Girish');
   await page.getByRole('textbox',{name: 'Enter EMail'}).fill('Girish@gmail.com');

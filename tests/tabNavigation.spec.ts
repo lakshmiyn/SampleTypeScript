@@ -45,5 +45,6 @@ test.describe('Tab navigation', () => {
     });
 
     test('Simple Alerts', async () => {
+        console.log('Simple Alerts');
 });
 })
