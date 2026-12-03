@@ -14,8 +14,8 @@
   },
   "dependencies": {
     "node": "^27.0.0-alpha.0.1.1",
-    "dotenv": "^16.3.1",
-    "@faker-js/faker": "^9.9.0"
+    "dotenv": "^16.3.1"
+
 
   }
 }
