@@ -1,0 +1,9 @@
+
+{
+        "Environment": {
+        "baseUrl": "http://google.com",
+        "apiUrl": "http://google.com/api"
+        }
+}
+        
+    

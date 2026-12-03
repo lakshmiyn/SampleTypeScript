@@ -4,9 +4,37 @@ import { defineConfig, devices } from '@playwright/test';
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
  */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+import { readFileSync } from 'node:fs';
+import path from 'path';
+
+try {
+  const envFile = readFileSync(path.resolve(__dirname, '.env'), 'utf8');
+  for (const line of envFile.split(/\r?\n/)) {
+    const match = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)?\s*$/);
+    if (match && process.env[match[1]] === undefined) {
+      const value = (match[2] ?? '').trim().replace(/^(['"])(.*)\1$/, '$2');
+      process.env[match[1]] = value;
+    }
+  }
+} catch {
+  // The .env file is optional.
+}
+
+type EnvironmentConfig = {
+  Environment: {
+    baseUrl: string;
+    apiUrl?: string;
+  };
+};
+
+const environment = process.env.NODE_ENV ?? 'stage';
+if (environment !== 'stage' && environment !== 'develop') {
+  throw new Error(`Unknown NODE_ENV: ${environment}`);
+}
+
+const environmentConfig = JSON.parse(
+  readFileSync(path.resolve(__dirname, 'config', `${environment}.json`), 'utf8')
+) as EnvironmentConfig;
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -26,7 +54,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
+    baseURL: process.env.BASE_URL ?? environmentConfig.Environment.baseUrl,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on',
